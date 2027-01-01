@@ -2,24 +2,22 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ôn thi Trắc nghiệm B1 — Đề cương B1 (3rd ed.)</title>
-<meta name="description" content="Website ôn thi trắc nghiệm B1 bám sát Đề cương B1 (3rd ed.): Nghe, Đọc, Viết, Nói. Khoanh đáp án, báo đúng/sai kèm giải thích kiểm chứng từ đề gốc.">
-<link rel="stylesheet" href="styles.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>B1 Flash — Ôn thi B1 theo kiểu Flashcard</title>
+<meta name="description" content="Ôn thi B1 (Đề cương 3rd ed.) kiểu app di động: một câu một màn hình, bấm đáp án hiện ngay đúng/sai + giải thích tiếng Việt ngắn gọn dễ nhớ.">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-in">
-    <div class="brand"><span class="brand-badge">B1</span><span>Ôn thi trắc nghiệm · Đề cương 3rd ed.</span></div>
-    <nav class="tabs" id="tabs"></nav>
-  </div>
-</header>
-<main class="wrap" id="root"></main>
-<footer class="footer">Nội dung trích từ <b>ĐỀ CƯƠNG B1 (3rd ed.) (1).pdf</b> · Không dùng nội dung AI bịa · Tiến độ lưu cục bộ trên trình duyệt</footer>
+<div class="app">
+  <header class="appbar" id="appbar"></header>
+  <main class="screen" id="screen"></main>
+  <nav class="bottombar" id="bottombar"></nav>
+</div>
+<div id="toast" class="toast"></div>
 <script src="data.js"></script>
 <script src="explanations.js"></script>
 <script src="extra.js"></script>
 <script src="content.js"></script>
-<script src="app.js"></script>
+<script src="quiz.js"></script>
 </body>
 </html>
