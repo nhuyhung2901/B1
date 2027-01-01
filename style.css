@@ -79,6 +79,13 @@ select{border:1px solid var(--line);border-radius:10px;padding:6px 10px;backgrou
 .vocab{margin-top:8px;background:rgba(255,255,255,.7);border-radius:7px;padding:7px 10px;font-size:.84rem;color:#475569}
 .warn{background:var(--warn-bg);border:1px solid #f7dca8;color:#7a4b0b;border-radius:11px;padding:12px;font-size:.88rem}
 .tap-hint{text-align:center;font-size:.8rem;color:var(--muted);margin-top:12px}
+.segbars{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.segsm{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px;font-weight:700;font-size:.82rem;color:var(--muted)}
+.segsm.active{background:#e9f0ff;border-color:#a9c6ff;color:var(--brand-d)}
+.tip-main{background:#f4f8ff;border-left:3px solid var(--brand);border-radius:8px;padding:9px 11px;font-weight:750;font-size:.93rem;line-height:1.5;color:#173c8a;margin:6px 0 8px}
+.vi{background:rgba(255,255,255,.75);border-radius:8px;padding:8px 10px;margin-top:8px;color:#334155;font-size:.86rem;line-height:1.55}
+.trap{margin-top:8px;color:#9a3412;font-size:.84rem;line-height:1.5}
+.fb-body p{margin:5px 0}
 .pill{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:99px;margin-left:6px}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
 .pill.bad{background:var(--bad-bg);color:var(--bad)}

@@ -1,12 +1,12 @@
 /* B1 Flash v3 — one random question per screen, instant check on tap, concise Vietnamese explanations */
 (function(){
-  const D=window.B1_DATA,E=window.B1_EXPLAIN,C=window.B1_CONTENT,X=window.B1_EXTRA||{};
-  const KEY='b1_flash_v3';
-  const def={tab:'home',sec:'reading',test:1,deckKey:'',seq:[],idx:0,answers:{},done:{},right:0,seen:0,
+  const D=window.B1_DATA,E=window.B1_EXPLAIN,C=window.B1_CONTENT,X=window.B1_EXTRA||{},T=window.B1_TIPS||{};
+  const KEY='b1_flash_v4';
+  const def={tab:'home',sec:'reading',test:1,lPart:0,deckKey:'',seq:[],idx:0,answers:{},done:{},right:0,seen:0,
              wIdx:0,sIdx:0,sSub:0,texts:{},sf:0,page:94};
   let S=Object.assign({},def);
   try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
-  if(!S.seq||S.seq.length!==(S.sec==='listening'?196:200))S.seq=[];
+  if(!S.seq||!S.seq.length)S.seq=[];
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
   const $=(s)=>document.querySelector(s);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -16,7 +16,8 @@
   function buildDeck(sec,test){
     const t=(sec==='listening'?D.listening:D.reading).find(x=>x.test===test)||(sec==='listening'?D.listening[0]:D.reading[0]);
     const out=[];
-    [1,2,3].forEach(p=>{
+    const parts=sec==='listening'?[1,3]:[1,2,3];
+    parts.forEach(p=>{
       (t.parts[String(p)]||t.parts[p]||[]).forEach(item=>{
         if(item&&Array.isArray(item.questions))item.questions.forEach(q=>out.push({...q,part:p,passage:item}));
         else if(item&&item.num)out.push({...item,part:p});
@@ -53,7 +54,7 @@
       <button class="icon-btn" id="btn-reset" title="Làm lại / xáo trộn">↺</button></div>`;
     $('#bottombar').innerHTML=tabs.map(([id,label,ic])=>
       `<button class="nav ${S.tab===id?'active':''}" data-go="${id}"><span class="ic">${ic}</span><span>${label}</span></button>`).join('');
-    $('#bottombar').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;save();render();window.scrollTo(0,0);});
+    $('#bottombar').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.go;if(S.tab==='reading'||S.tab==='listening')S.sec=S.tab;save();render();window.scrollTo(0,0);});
     $('#btn-reset').onclick=()=>{
       if(S.tab==='reading'||S.tab==='listening'){S.seq=buildDeck(S.sec,S.test).map(q=>qId(S.sec,S.test,q));S.idx=0;S.answers={};S.done={};S.right=0;S.seen=0;save();render();toast('Đã xáo trộn, làm lại');}
       else if(S.tab==='writing'){S.texts={};save();render();toast('Đã xóa nháp');}
@@ -72,15 +73,15 @@
     return `<div class="home">
       <div class="hero"><div class="hero-badge">ĐỀ CƯƠNG B1 · 3RD ED.</div>
         <h1>Học B1 từng câu một</h1>
-        <p>Chạm vào đáp án → <b>hiện ngay Đúng/Sai + giải thích tiếng Việt ngắn gọn</b>. Xong bấm «Câu khác» để sang câu ngẫu nhiên tiếp theo.</p>
+        <p>Chạm vào đáp án → <b>hiện ngay Đúng/Sai + giải thích tiếng Việt dễ nhớ</b>. Xong bấm «Câu khác» để sang câu ngẫu nhiên tiếp theo.</p>
       </div>
       <div class="start-grid">
-        <button class="start-card primary" data-start="reading"><span class="sc-ic">📖</span><b>Đọc (Reading)</b><small>4 đề · 200 câu trắc nghiệm</small><span class="go">Làm →</span></button>
-        <button class="start-card" data-start="listening"><span class="sc-ic">🎧</span><b>Nghe (Listening)</b><small>4 đề · 196 câu trắc nghiệm + ảnh</small><span class="go">Làm →</span></button>
+        <button class="start-card primary" data-start="reading"><span class="sc-ic">📖</span><b>Đọc (Reading)</b><small>4 đề · 200 câu · có bài đọc & giải thích đầy đủ</small><span class="go">Làm →</span></button>
+        <button class="start-card" data-start="listening"><span class="sc-ic">🎧</span><b>Nghe (Listening)</b><small>Part 1 ảnh (24) + Part 3 câu hỏi (72) · có đáp án</small><span class="go">Làm →</span></button>
         <button class="start-card" data-start="writing"><span class="sc-ic">✍️</span><b>Viết (Writing)</b><small>16 đề thư + 14 đề đoạn · tự viết</small><span class="go">Xem →</span></button>
         <button class="start-card" data-start="speaking"><span class="sc-ic">🎤</span><b>Nói (Speaking)</b><small>Part 1–4 · luyện theo đề</small><span class="go">Xem →</span></button>
       </div>
-      <div class="note"><b>📌 Đúng đề cương, không bịa:</b> Câu hỏi, bài đọc, ảnh và đáp án lấy trực tiếp từ <b>ĐỀ CƯƠNG B1 (3rd ed.) (1).pdf</b>. Đề không kèm audio/transcript nên phần Nghe hiển thị ảnh + câu hỏi + đáp án chính thức, không chế lời thoại. <a href="#" id="open-src">Xem trang PDF gốc →</a></div>
+      <div class="note"><b>📌 Đúng đề cương, không bịa:</b> Câu hỏi, bài đọc, ảnh và đáp án lấy trực tiếp từ <b>ĐỀ CƯƠNG B1 (3rd ed.) (1).pdf</b>. Đề không kèm audio nên <b>Listening Part 2 không được đưa vào bài trắc nghiệm</b> (không có lời thoại để học). <a href="#" id="open-src">Xem trang PDF gốc →</a></div>
     </div>`;
   }
 
@@ -88,50 +89,69 @@
     ensureDeck();
     const qid=S.seq[S.idx],q=findQ(qid);
     if(!q)return `<div class="empty">Lỗi tải câu. <button class="btn primary" id="redo">Tải lại</button></div>`;
-    const ans=S.answers[qid],done=!!S.done[qid],key=qId(S.sec,S.test,q),ex=E[key],extra=X[key];
-    const pic=(S.sec==='listening'&&q.part===1)?D.pictures['L'+S.test+'_Q'+q.num]:null;
-    const opts=Object.entries(q.options||{});
+    const ans=S.answers[qid],done=!!S.done[qid],key=qId(S.sec,S.test,q),ex=E[key],tip=T[key],extra=X[key];
     const pct=Math.round(S.seen/Math.max(1,S.seq.length)*100);
+    const segBar=S.sec==='listening'
+      ? `<div class="segbars"><button class="segsm ${S.lPart===1?'active':''}" data-lpart="1">🎑 Part 1 · Ảnh</button><button class="segsm ${S.lPart===3?'active':''}" data-lpart="3">💬 Part 3 · Câu hỏi</button></div>`
+      : '';
     return `<div class="quiz">
       <div class="qbar">
         <div class="qbar-row"><span class="chip">${S.sec==='reading'?'📖 Đọc':'🎧 Nghe'} · Đề ${S.test} · Part ${q.part}</span><span class="cnt">${S.seen}/${S.seq.length} câu</span></div>
         <div class="pbar"><i style="width:${pct}%"></i></div>
         <div class="qbar-row small"><span>Đúng <b style="color:var(--ok)">${S.right}</b> · Sai <b style="color:var(--bad)">${Math.max(0,S.seen-S.right)}</b></span>
           <select id="sel-test">${[1,2,3,4].map(n=>`<option value="${n}" ${S.test===n?'selected':''}>Đề ${n}</option>`).join('')}</select></div>
+        ${segBar}
       </div>
       ${q.passage?passageBlock(q.passage):''}
       <div class="card qcard">
         <div class="qnum">Câu ${q.num} ${done?(ans===q.answer?'<span class="pill ok">✓ Đúng</span>':'<span class="pill bad">✗ Sai</span>'):''}</div>
-        ${pic?`<div class="pic"><img src="${pic}" alt="Ảnh câu ${q.num}"><small>Ảnh gốc · Listening Test ${S.test}, Q${q.num}</small></div>`:''}
-        <div class="prompt">${q.prompt?esc(q.prompt):'<span class="muted">(Chọn từ điền vào chỗ trống trong bài đọc phía trên)</span>'}</div>
-        ${opts.length?optsBlock(q,opts,ans,done):`<div class="warn">⚠️ ${esc(q.sourceNote||'Câu này không có phương án trong đề in.')}</div>`}
-        ${done?feedback(q,ex,extra,ans):''}
+        ${S.sec==='listening'&&q.part===1?picBlock(S.test,q.num):''}
+        <div class="prompt">${S.sec==='listening'&&q.part===1?'<span class="muted">Nhìn ảnh và chọn câu mô tả đúng nhất (đáp án theo đề cương).</span>':(q.prompt?esc(q.prompt):'<span class="muted">(Chọn từ điền vào chỗ trống trong bài đọc phía trên)</span>')}</div>
+        ${optsBlock(q,ans,done)}
+        ${done?feedback(q,ex,tip,extra,ans):''}
         ${done?`<button class="btn primary full" id="btn-next">Câu khác ngẫu nhiên →</button>`:
           `<div class="tap-hint">👆 Chạm một đáp án để biết ngay đúng / sai</div>`}
       </div>
       <div class="qfoot"><button class="btn ghost sm" id="btn-src">📄 Trang PDF gốc</button><button class="btn ghost sm" id="btn-shuffle">🔀 Trộn lại</button></div>
     </div>`;
   }
+  function picBlock(test,num){
+    const pic=D.pictures['L'+test+'_Q'+num];
+    return pic?`<div class="pic"><img src="${pic}" alt="Ảnh câu ${num}"><small>Ảnh gốc · Listening Test ${test}, Q${num}</small></div>`
+      :`<div class="warn">⚠️ Không tìm thấy ảnh cho câu này trong đề cương.</div>`;
+  }
   function passageBlock(p){
     const qs=p.questions||[],a=qs.length?qs[0].num:'',b=qs.length?qs[qs.length-1].num:'';
-    return `<details class="passage"><summary>📄 Xem bài đọc (câu ${a}–${b})</summary><div class="ptext">${esc(p.text)}</div></details>`;
+    return `<details class="passage" open><summary>📄 Xem bài đọc (câu ${a}–${b})</summary><div class="ptext">${esc(p.text)}</div></details>`;
   }
-  function optsBlock(q,opts,ans,done){
-    return '<div class="opts">'+opts.map(([Lk,txt])=>{
+  function optsBlock(q,ans,done){
+    const list=Object.entries(q.options||{});
+    return '<div class="opts">'+list.map(([Lk,txt])=>{
       let cls='';
       if(done){if(Lk===q.answer)cls='right';else if(ans===Lk)cls='wrong';}
       else if(ans===Lk)cls='sel';
       return '<button class="opt '+cls+'" data-pick="'+Lk+'"><span class="lt">'+Lk+'</span><span>'+esc(txt)+'</span></button>';
     }).join('')+'</div>';
   }
-  function feedback(q,ex,extra,ans){
+  function feedback(q,ex,tip,extra,ans){
     const ok=ans===q.answer;
-    const cue=ex&&ex.cue?`<div class="cue">📌 ${esc(ex.cue)}</div>`:'';
-    const rule=ex?esc(ex.rule):(S.sec==='listening'?`Đáp án chính thức: <b>${q.answer}</b>. Đề cương không có audio/transcript nên không trích lời thoại.`:'Đối chiếu bài đọc phía trên.');
+    let body='';
+    if(tip){
+      body=`<span class="tag">💡 Mẹo nhớ</span>
+        <div class="tip-main">${esc(tip.tip)}</div>
+        <p><b>Vì sao chọn ${q.answer}:</b> ${esc(tip.why)}</p>
+        <div class="vi">🇻🇳 ${esc(tip.vi)}</div>
+        ${tip.cue?`<div class="cue">📌 ${esc(tip.cue)}</div>`:''}
+        <div class="trap">⚠️ ${esc(tip.trap)}</div>`;
+    }else if(ex){
+      body=`<span class="tag">${esc(ex.tag||'Mẹo nhớ')}</span><p>${esc(ex.rule)}</p>${ex.cue?`<div class="cue">📌 ${esc(ex.cue)}</div>`:''}`;
+    }else{
+      body=`<p>Đáp án chính thức theo đề cương: <b>${q.answer}</b>.</p>
+        <div class="warn" style="margin-top:8px">Đề cương chỉ in ảnh/câu hỏi và đáp án, không kèm audio hay lời thoại nên không có giải thích lời nghe. Bạn có thể mở <b>Trang PDF gốc</b> để đối chiếu.</div>`;
+    }
     const extraHtml=extra&&!ok?`<div class="vocab">💡 ${esc(extra)}</div>`:'';
-    const tag=ex?`<span class="tag">${esc(ex.tag||'Mẹo nhớ')}</span>`:'';
     return `<div class="fb ${ok?'ok':'bad'}"><div class="fb-head">${ok?'✅ ĐÚNG!':'❌ SAI'} ${!ok?`<span>→ Đáp án <b>${q.answer}</b></span>`:''}</div>
-      <div class="fb-body">${tag}<p>${rule}</p>${cue}${extraHtml}</div></div>`;
+      <div class="fb-body">${body}${extraHtml}</div></div>`;
   }
 
   function writingView(){
@@ -175,9 +195,14 @@
     S.idx=n;
   }
   function bindScreen(){
-    $('#screen').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.start;save();render();window.scrollTo(0,0);});
+    $('#screen').querySelectorAll('[data-start]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.start;if(S.tab==='reading'||S.tab==='listening')S.sec=S.tab;save();render();window.scrollTo(0,0);});
     const os=$('#open-src');if(os)os.onclick=e=>{e.preventDefault();S.tab='source';S.page=94;save();render();};
     const st=$('#sel-test');if(st)st.onchange=()=>{S.test=+st.value;S.seq=buildDeck(S.sec,S.test).map(q=>qId(S.sec,S.test,q));S.idx=0;S.answers={};S.done={};S.right=0;S.seen=0;save();render();};
+    $('#screen').querySelectorAll('[data-lpart]').forEach(b=>b.onclick=()=>{
+      S.lPart=+b.dataset.lpart;
+      S.seq=buildDeck('listening',S.test).map(q=>qId('listening',S.test,q));
+      S.idx=0;S.answers={};S.done={};S.right=0;S.seen=0;save();render();window.scrollTo(0,0);
+    });
     // CRITICAL: tap an option => records answer AND checks immediately (no second button)
     $('#screen').querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
       const qid=S.seq[S.idx],q=findQ(qid);
